@@ -33,6 +33,7 @@ export async function POST(req: Request) {
       const counts = quoteData.equipments.reduce((acc: any, eq: any) => {
         let label = eq.type;
         if (label === 'Reformer') label = '리포머';
+      if (label === 'CombiReformer') label = '콤비 리포머';
         if (label === 'Cadillac') label = '캐딜락';
         if (label === 'Chair') label = '체어';
         if (label === 'Barrel') label = '바렐';

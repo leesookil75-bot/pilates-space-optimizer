@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Editor, { EditorCanvasHandle, calculateRoomAreaInfo, isPointInPolygon } from '@/components/Editor/EditorCanvas';
 import { EquipmentData, EquipmentType, EQUIPMENT_DIMS } from '@/components/Editor/Equipment';
+import Viewer3D from '@/components/Viewer3D';
 import { RotateCw, Copy, Download, Share2, Menu, X, Check, Save, Send } from 'lucide-react';
 import { useSession, signIn } from 'next-auth/react';
 import styles from './page.module.css';
@@ -43,6 +44,7 @@ export default function Home() {
   const [equipments, setEquipments] = useState<EquipmentData[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [movingRoomId, setMovingRoomId] = useState<string | null>(null);
+  const [is3DView, setIs3DView] = useState(false);
   
   // Smart Clipboard State
   const [copiedEqId, setCopiedEqId] = useState<string | null>(null);
@@ -865,7 +867,7 @@ export default function Home() {
         onClick={() => setIsMobileMenuOpen(false)} 
       />
       
-      {!selectedEquipment && (
+      {!selectedEquipment && !is3DView && (
         <button 
           className={styles.fabButton}
           onClick={() => setIsMobileMenuOpen(true)}
@@ -1142,6 +1144,9 @@ export default function Home() {
               <button className={styles.toolButton} onClick={() => addEquipment('Reformer')}>
             🛏️ 리포머
           </button>
+          <button className={styles.toolButton} onClick={() => addEquipment('CombiReformer')}>
+            🗼 콤비 리포머
+          </button>
           <button className={styles.toolButton} onClick={() => addEquipment('Cadillac')}>
             🏗️ 캐딜락
           </button>
@@ -1179,6 +1184,24 @@ export default function Home() {
           movingRoomId={movingRoomId}
           onPointerMove={(pos) => { mousePosRef.current = pos; }}
         />
+
+        {/* 3D view (read-only, same rooms/equipment as the 2D plan) */}
+        {is3DView && (
+          <div style={{ position: 'absolute', inset: 0, zIndex: 40 }}>
+            <Viewer3D rooms={rooms} equipments={equipments} />
+          </div>
+        )}
+        <div style={{ position: 'absolute', top: 16, right: 16, zIndex: 41, display: 'flex', background: 'white', padding: 4, borderRadius: 999, boxShadow: '0 4px 12px rgba(0,0,0,0.12)' }}>
+          {([[false, '2D 도면'], [true, '3D 보기']] as [boolean, string][]).map(([mode, label]) => (
+            <button
+              key={label}
+              onClick={() => { setIs3DView(mode); if (mode) { setSelectedId(null); setIsMobileMenuOpen(false); } }}
+              style={{ padding: '8px 16px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 700, background: is3DView === mode ? '#111827' : 'transparent', color: is3DView === mode ? 'white' : '#374151' }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Tutorial Overlay */}
@@ -1372,6 +1395,7 @@ export default function Home() {
               >
                 <option value="None">빈 룸으로 생성</option>
                 <option value="Reformer">리포머</option>
+                <option value="CombiReformer">콤비 리포머</option>
                 <option value="Chair">체어</option>
                 <option value="Barrel">바렐</option>
                 <option value="Cadillac">캐딜락</option>

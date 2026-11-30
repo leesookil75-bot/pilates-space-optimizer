@@ -1,10 +1,11 @@
 import React, { useRef, useEffect } from 'react';
-import { Group, Rect, Text, Transformer, Arc } from 'react-konva';
+import { Group, Rect, Text, Transformer, Arc, Image as KonvaImage } from 'react-konva';
+import useImage from 'use-image';
 import Konva from 'konva';
 import { KonvaEventObject } from 'konva/lib/Node';
 import { RoomData, Point } from '@/app/page';
 
-export type EquipmentType = 'Reformer' | 'Cadillac' | 'Chair' | 'Barrel' | 'Custom' | 'Door';
+export type EquipmentType = 'Reformer' | 'CombiReformer' | 'Cadillac' | 'Chair' | 'Barrel' | 'Custom' | 'Door';
 
 export interface EquipmentData {
   id: string;
@@ -31,8 +32,9 @@ interface EquipmentProps {
 }
 
 // 1m = 50px
-export const EQUIPMENT_DIMS: Record<EquipmentType, { width: number; height: number; color: string; label: string }> = {
-  Reformer: { width: 120, height: 35, color: '#fef08a', label: 'R' }, // Yellow
+export const EQUIPMENT_DIMS: Record<EquipmentType, { width: number; height: number; color: string; label: string; image?: string }> = {
+  Reformer: { width: 120, height: 35, color: '#fef08a', label: 'R', image: '/equipment/reformer-top.png' }, // Yellow (top-view render)
+  CombiReformer: { width: 120, height: 38, color: '#fde68a', label: 'CR', image: '/equipment/combi-reformer-top.png' }, // Amber (reformer + tower)
   Cadillac: { width: 120, height: 40, color: '#fca5a5', label: 'C' }, // Red
   Chair: { width: 40, height: 30, color: '#86efac', label: 'CH' }, // Green
   Barrel: { width: 50, height: 30, color: '#93c5fd', label: 'B' }, // Blue
@@ -208,6 +210,8 @@ function Equipment({ data, isSelected, onSelect, onChange, scale, rooms = [], al
     color: defaultDims.color,
     label: data.customLabel || defaultDims.label
   };
+  // Top-view render of the equipment (falls back to the colored box until loaded / if missing)
+  const [topImage] = useImage(defaultDims.image || '');
 
   useEffect(() => {
     if (isSelected && trRef.current && shapeRef.current) {
@@ -379,6 +383,28 @@ function Equipment({ data, isSelected, onSelect, onChange, scale, rooms = [], al
               offsetY={7}
               rotation={-data.rotation}
             />
+          </Group>
+        ) : topImage ? (
+          <Group>
+            <KonvaImage
+              image={topImage}
+              x={0}
+              y={0}
+              width={dims.width}
+              height={dims.height}
+            />
+            {isSelected && (
+              <Rect
+                x={0}
+                y={0}
+                width={dims.width}
+                height={dims.height}
+                stroke="#000"
+                strokeWidth={1}
+                dash={[4, 3]}
+                cornerRadius={2}
+              />
+            )}
           </Group>
         ) : (
           <Group>
