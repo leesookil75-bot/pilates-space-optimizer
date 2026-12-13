@@ -1204,6 +1204,9 @@ export default function Home() {
         </div>
       </div>
 
+      {/* 환영 안내창이 열려 있는 동안 설치 팝업(install-popup.js)이 버튼을 가리지 않게 숨김 */}
+      {showTutorial && <style>{`.ip-sheet { display: none !important; }`}</style>}
+
       {/* Tutorial Overlay */}
       {showTutorial && (
         <div style={{
